@@ -66,14 +66,13 @@ loom {
     runs {
         client {
             client()
+            // required on 26.3
             jvmArguments = ["-XX:StackShadowPages=32"]
-            displayName = "Fabric Client"
             generateRunConfig = true
             runDirectory = project.file("runs/client")
         }
         server {
             server()
-            displayName = "Fabric Server"
             generateRunConfig = true
             runDirectory = project.file("runs/server")
         }
