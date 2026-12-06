@@ -18,12 +18,12 @@ package dev.terminalmc.clientsort.client.command;
 
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import dev.terminalmc.clientsort.client.ClientSort;
 import dev.terminalmc.clientsort.client.gui.screen.config.ConfigScreenProvider;
 import net.minecraft.client.Minecraft;
 import net.minecraft.commands.CommandBuildContext;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.network.protocol.game.ServerboundChatCommandPacket;
 
 import static net.minecraft.commands.Commands.argument;
@@ -44,9 +44,9 @@ public class Commands {
                     return Command.SINGLE_SUCCESS;
                 })
                 // fall-through to server commands
-                .then(argument("_", StringArgumentType.greedyString())
+                .then(argument("_", StringArgument.greedyString())
                         .executes(ctx -> {
-                            String cmd = StringArgumentType.getString(ctx, "_");
+                            String cmd = StringArgument.getString(ctx, "_");
                             // jump directly to packet-send to bypass loader command interception
                             mc.player.connection.send(
                                     new ServerboundChatCommandPacket(ClientSort.MOD_ID + " " + cmd)

@@ -46,7 +46,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 )
 public abstract class ReloadWorkerMixin {
 
-    @SuppressWarnings("UnresolvedMixinReference")
     @Inject(
             method = "run",
             at = @At("HEAD")
@@ -56,7 +55,6 @@ public abstract class ReloadWorkerMixin {
         ClientSort.emiReloading = true;
     }
 
-    @SuppressWarnings("UnresolvedMixinReference")
     @Inject(
             method = "run",
             at = @At("RETURN")

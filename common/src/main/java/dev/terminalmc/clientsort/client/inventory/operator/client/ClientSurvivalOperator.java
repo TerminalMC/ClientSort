@@ -618,7 +618,7 @@ public class ClientSurvivalOperator extends ClientOperator {
     ) {
         return new InteractionManager.CallbackEvent(() -> {
             ((AbstractContainerScreenAccessor) screen).clientsort$slotClicked(
-                    slot,
+                    null,
                     ((ISlot) slot).clientsort$getIndexInMenu(),
                     button,
                     ContainerInput.PICKUP

@@ -32,6 +32,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -580,14 +581,9 @@ public abstract class EditorScreen extends Screen {
      * Renders the underlay, then this screen with its GUI.
      */
     @Override
-    public void extractRenderState(
-            @NotNull GuiGraphicsExtractor graphics,
-            int mouseX,
-            int mouseY,
-            float partialTick
-    ) {
-        underlay.extractBackground(graphics, mouseX, mouseY, partialTick);
-        underlay.extractRenderState(graphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(@NotNull GuiGraphicsExtractor graphics) {
+        underlay.extractBackground(graphics);
+        underlay.extractRenderState(graphics);
 
         // Workaround for other mods adding blur when rendering the underlay
         ((GuiRenderStateAccessor) ((GuiGraphicsExtractorAccessor) graphics).clientsort$getGuiRenderState())
@@ -595,7 +591,7 @@ public abstract class EditorScreen extends Screen {
         graphics.nextStratum();
         extractBlurredBackground(graphics);
 
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(graphics);
         graphics.centeredText(font, title, width / 2, 2, 0xFFFFFFFF);
 
         // Render disabled-slot indicators
@@ -665,7 +661,7 @@ public abstract class EditorScreen extends Screen {
 
         // Render editable widgets again, above background blur
         for (TriggerButton cb : buttons) {
-            cb.extractContents(graphics, mouseX, mouseY, partialTick);
+            cb.extractContents(graphics);
         }
     }
 
@@ -674,14 +670,9 @@ public abstract class EditorScreen extends Screen {
      * {@link EditorScreen#extractRenderState} and the method can only be called once.
      */
     @Override
-    public void extractBackground(
-            @NotNull GuiGraphicsExtractor graphics,
-            int mouseX,
-            int mouseY,
-            float partialTick
-    ) {
+    public void extractBackground(@NotNull GuiGraphicsExtractor graphics) {
         if (Minecraft.getInstance().level == null) {
-            extractPanorama(graphics, partialTick);
+            extractPanorama(graphics);
         }
         extractMenuBackground(graphics);
     }
@@ -788,18 +779,18 @@ public abstract class EditorScreen extends Screen {
                     return true;
                 }
             }
-            for (Slot slot : underlay.getMenu().slots) {
-                if (((AbstractContainerScreenAccessor) underlay)
-                        .clientsort$isHovering(slot, event.x(), event.y())) {
-                    Object object = getObj(slot, underlay.getMenu());
-                    if (object != null && object.getClass().getName().equals(
-                            lowestPolicyClassName)) {
-                        int slotId = ((ISlot) slot).clientsort$getIndexInContainer();
-                        if (ignoredSlots.contains(slotId))
-                            ignoredSlots.remove(slotId);
-                        else
-                            ignoredSlots.add(slotId);
-                    }
+            @Nullable SlotWidget hoveredWidget = ((AbstractContainerScreenAccessor) underlay)
+                    .clientsort$getHoveredSlot();
+            if (hoveredWidget != null) {
+                Slot slot = hoveredWidget.slot();
+                Object object = getObj(slot, underlay.getMenu());
+                if (object != null && object.getClass().getName().equals(
+                        lowestPolicyClassName)) {
+                    int slotId = ((ISlot) slot).clientsort$getIndexInContainer();
+                    if (ignoredSlots.contains(slotId))
+                        ignoredSlots.remove(slotId);
+                    else
+                        ignoredSlots.add(slotId);
                 }
             }
 

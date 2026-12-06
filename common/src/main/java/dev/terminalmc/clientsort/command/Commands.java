@@ -27,7 +27,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 
 import static dev.terminalmc.clientsort.util.Localization.localized;
-import static net.minecraft.commands.Commands.*;
+import static net.minecraft.commands.CommandPermissionLevels.LEVEL_GAMEMASTERS;
+import static net.minecraft.commands.Commands.hasPermission;
+import static net.minecraft.commands.Commands.literal;
 
 @SuppressWarnings("unchecked")
 public class Commands {

@@ -97,14 +97,9 @@ public class SelectorScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(
-            @NotNull GuiGraphicsExtractor graphics,
-            int mouseX,
-            int mouseY,
-            float partialTick
-    ) {
-        underlay.extractBackground(graphics, mouseX, mouseY, partialTick);
-        underlay.extractRenderState(graphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(@NotNull GuiGraphicsExtractor graphics) {
+        underlay.extractBackground(graphics);
+        underlay.extractRenderState(graphics);
 
         // Workaround for other mods adding blur when rendering the underlay
         ((GuiRenderStateAccessor) ((GuiGraphicsExtractorAccessor) graphics).clientsort$getGuiRenderState())
@@ -112,12 +107,12 @@ public class SelectorScreen extends Screen {
         graphics.nextStratum();
         extractBlurredBackground(graphics);
 
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(graphics);
         graphics.centeredText(font, title, width / 2, 2, 0xFFFFFFFF);
 
         if (options().showButtons) {
             for (TriggerButton cb : buttons) {
-                cb.extractContents(graphics, mouseX, mouseY, partialTick);
+                cb.extractContents(graphics);
             }
         }
     }
@@ -127,14 +122,9 @@ public class SelectorScreen extends Screen {
      * {@link SelectorScreen#extractRenderState} and the method can only be called once.
      */
     @Override
-    public void extractBackground(
-            @NotNull GuiGraphicsExtractor graphics,
-            int mouseX,
-            int mouseY,
-            float partialTick
-    ) {
+    public void extractBackground(@NotNull GuiGraphicsExtractor graphics) {
         if (Minecraft.getInstance().level == null) {
-            extractPanorama(graphics, partialTick);
+            extractPanorama(graphics);
         }
         extractMenuBackground(graphics);
     }

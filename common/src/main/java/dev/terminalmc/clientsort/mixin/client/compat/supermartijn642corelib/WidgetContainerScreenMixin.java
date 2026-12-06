@@ -43,21 +43,14 @@ public abstract class WidgetContainerScreenMixin extends Screen {
         super(title);
     }
 
-    @SuppressWarnings("UnresolvedMixinReference")
     @Inject(
             method = "extractRenderState",
             at = @At("RETURN")
     )
-    private void afterRender(
-            GuiGraphicsExtractor graphics,
-            int mouseX,
-            int mouseY,
-            float partialTick,
-            CallbackInfo ci
-    ) {
+    private void afterRender(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         this.children().forEach((child) -> {
             if (child instanceof TriggerButton button) {
-                button.extractRenderState(graphics, mouseX, mouseY, partialTick);
+                button.extractRenderState(graphics);
             }
         });
     }

@@ -32,6 +32,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.KeyEvent;
@@ -73,10 +74,10 @@ public abstract class AbstractContainerScreenMixin<T extends AbstractContainerMe
     protected AbstractContainerMenu menu;
 
     @Shadow
-    protected Slot hoveredSlot;
+    public abstract T getMenu();
 
     @Shadow
-    public abstract T getMenu();
+    protected abstract @Nullable SlotWidget getHoveredSlot();
 
     /**
      * When a client-side survival inventory interaction operation is triggered by a button click
@@ -85,15 +86,15 @@ public abstract class AbstractContainerScreenMixin<T extends AbstractContainerMe
      * progress.
      */
     @Inject(
-            method = "slotClicked(Lnet/minecraft/world/inventory/Slot;IILnet/minecraft/world/inventory/ContainerInput;)V",
+            method = "slotClicked",
             at = @At("HEAD"),
             cancellable = true
     )
     private void beforeSlotClicked(
-            Slot slot,
+            SlotWidget slotWidget,
             int slotId,
-            int mouseButton,
-            ContainerInput input,
+            int buttonNum,
+            ContainerInput containerInput,
             CallbackInfo ci
     ) {
         if (slotId < 0 && ClientSort.operatingClient) {
@@ -148,7 +149,7 @@ public abstract class AbstractContainerScreenMixin<T extends AbstractContainerMe
     ) {
         // If no hovered slot, edit or nothing
         boolean isEditKey = inputMatcher.apply(KeybindManager.EDIT_KEY);
-        if (hoveredSlot == null) {
+        if (getHoveredSlot() == null) {
             return isEditKey ? this::clientsort$openEditor : null;
         }
 
@@ -157,12 +158,12 @@ public abstract class AbstractContainerScreenMixin<T extends AbstractContainerMe
         // Pick item
         if (((inputMatcher.apply(options.keyPickItem)
                 && this.minecraft.player.hasInfiniteMaterials()
-                && (this.hoveredSlot.hasItem()
+                && (this.getHoveredSlot().slot().hasItem()
                 || !this.menu.getCarried().isEmpty())))) {
             return null;
         }
         // Drop slot
-        if (inputMatcher.apply(options.keyDrop) && this.hoveredSlot.hasItem())
+        if (inputMatcher.apply(options.keyDrop) && this.getHoveredSlot().slot().hasItem())
             return null;
         // Swap with offhand
         if (inputMatcher.apply(options.keySwapOffhand))
@@ -198,7 +199,7 @@ public abstract class AbstractContainerScreenMixin<T extends AbstractContainerMe
 
     @Unique
     private boolean clientsort$sort() {
-        if (hoveredSlot == null)
+        if (getHoveredSlot() == null)
             return false;
 
         SortOrder sortOrder = options().sortOrder;
@@ -212,7 +213,7 @@ public abstract class AbstractContainerScreenMixin<T extends AbstractContainerMe
 
         return SingleUseOperator.sort(
                 (AbstractContainerScreen<?>) (Object) this,
-                hoveredSlot,
+                getHoveredSlot().slot(),
                 false,
                 sortOrder
         );
@@ -220,33 +221,33 @@ public abstract class AbstractContainerScreenMixin<T extends AbstractContainerMe
 
     @Unique
     private boolean clientsort$fillStacks() {
-        if (hoveredSlot == null)
+        if (getHoveredSlot() == null)
             return false;
         return SingleUseOperator.fillStacks(
                 (AbstractContainerScreen<?>) (Object) this,
-                hoveredSlot,
+                getHoveredSlot().slot(),
                 false
         );
     }
 
     @Unique
     private boolean clientsort$transferMatching() {
-        if (hoveredSlot == null)
+        if (getHoveredSlot() == null)
             return false;
         return SingleUseOperator.transferMatching(
                 (AbstractContainerScreen<?>) (Object) this,
-                hoveredSlot,
+                getHoveredSlot().slot(),
                 false
         );
     }
 
     @Unique
     private boolean clientsort$transfer() {
-        if (hoveredSlot == null)
+        if (getHoveredSlot() == null)
             return false;
         return SingleUseOperator.transfer(
                 (AbstractContainerScreen<?>) (Object) this,
-                hoveredSlot,
+                getHoveredSlot().slot(),
                 false
         );
     }
@@ -258,24 +259,13 @@ public abstract class AbstractContainerScreenMixin<T extends AbstractContainerMe
             method = "extractRenderState",
             at = @At("TAIL")
     )
-    private void afterRender(
-            GuiGraphicsExtractor graphics,
-            int mouseX,
-            int mouseY,
-            float partialTick,
-            CallbackInfo ci
-    ) {
+    private void afterRender(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         if (!this.equals(Minecraft.getInstance().gui.screen()))
             return;
 
         if (ClientSort.overlayMessage != null) {
             graphics.pose().pushMatrix();
-            ClientSort.overlayMessage.extractWidgetRenderState(
-                    graphics,
-                    mouseX,
-                    mouseY,
-                    partialTick
-            );
+            ClientSort.overlayMessage.extractWidgetRenderState(graphics);
             graphics.pose().popMatrix();
         }
 

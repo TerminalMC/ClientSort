@@ -48,6 +48,8 @@ ___
 
 ## Unreleased
 
+- Updated to mc26.4-rc-1.
+
 ## 3.104.1 [2026-09-26]
 
 - Fixed an issue preventing config from being saved.

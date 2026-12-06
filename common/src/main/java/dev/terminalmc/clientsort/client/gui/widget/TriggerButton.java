@@ -30,13 +30,13 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -158,12 +158,7 @@ public abstract class TriggerButton extends Button {
     }
 
     @Override
-    public void extractContents(
-            @NotNull GuiGraphicsExtractor graphics,
-            int mouseX,
-            int mouseY,
-            float partialTick
-    ) {
+    public void extractContents(@NotNull GuiGraphicsExtractor graphics) {
         AbstractContainerScreenAccessor acs = (AbstractContainerScreenAccessor) screen;
 
         // Keep visible
@@ -177,8 +172,8 @@ public abstract class TriggerButton extends Button {
         setY(newY);
 
         // Draw texture
-        Identifier texture = sprites.get(isActive(), isHoveredOrFocused());
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, texture, getX(), getY(), width, height);
+        Identifier texture = sprites.get(isActive(), isFocused());
+        graphics.blitSprite(GuiPipeline.TEXTURED, texture, getX(), getY(), width, height);
 
         // Draw policy state indicator
         if (!operationAllowed) {
@@ -186,7 +181,7 @@ public abstract class TriggerButton extends Button {
         }
 
         // Refresh tooltip
-        if (isMouseOver(mouseX, mouseY)) {
+        if (isMouseOver(graphics.mouseX(), graphics.mouseY())) {
             if (((AbstractWidgetAccessor) this).clientsort$getTooltip().get() == null) {
                 if (Minecraft.getInstance().gui.screen() instanceof EditorScreen) {
                     Component visibilityStatus = localized(

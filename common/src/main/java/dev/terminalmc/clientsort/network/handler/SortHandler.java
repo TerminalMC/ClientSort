@@ -31,6 +31,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.inventory.Slot.Section;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
@@ -91,7 +92,7 @@ public class SortHandler extends PayloadHandler {
                 return getMaxStackSize();
             }
         };
-        Slot tmpSlot = new Slot(tmpContainer, 0, 0, 0) {
+        Slot tmpSlot = new Slot(tmpContainer, 0, 0, 0, Section.CONTAINER) {
 
             @Override
             public int getMaxStackSize(@NotNull ItemStack ignored) {
