@@ -1,4 +1,6 @@
 {
+  "modmenu.descriptionTranslation.clientsort": "Versatile and easy inventory sorting.",
+
   "clientsort.name": "ClientSort",
 
   "resourcepack.clientsort.dark-mode": "ClientSort Dark Mode",

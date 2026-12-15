@@ -380,7 +380,7 @@ public class ClothScreenProvider {
                 .setSaveConsumer(val -> options.interactionSound = val)
                 .setErrorSupplier(val -> {
                     if (Identifier.tryParse(val) == null)
-                        return Optional.of(localized("error", "Identifier.parse"));
+                        return Optional.of(localized("error", "identifier.parse"));
                     else
                         return Optional.empty();
                 })
